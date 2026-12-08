@@ -29,7 +29,7 @@ class LoginForm(forms.Form):
         if username and password:
             self.user = authenticate(
                 username=username,
-                password=password
+                password=password,
             )
 
             if self.user is None:
@@ -122,6 +122,7 @@ class RegisterForm(forms.Form):
 
 
 
+
 class ProfileEditForm(forms.Form):
     username = forms.CharField(
         label="نام کاربری",
@@ -131,8 +132,18 @@ class ProfileEditForm(forms.Form):
         }),
     )
 
+    first_name = forms.CharField(
+        label="نام",
+        required=False,
+    )
+
+    last_name = forms.CharField(
+        label="نام خانوادگی",
+        required=False,
+    )
+
     email = forms.EmailField(
-        label="ایمیل جدید",
+        label="ایمیل",
         widget=forms.EmailInput(attrs={
             "autocomplete": "email",
         }),
@@ -143,6 +154,8 @@ class ProfileEditForm(forms.Form):
         self.user = user
 
         self.fields["username"].initial = user.username
+        self.fields["first_name"].initial = user.first_name
+        self.fields["last_name"].initial = user.last_name
         self.fields["email"].initial = user.email
 
     def clean_username(self):
@@ -168,7 +181,6 @@ class ProfileEditForm(forms.Form):
             )
 
         return email
-
 
 
 from django.contrib.auth.password_validation import validate_password

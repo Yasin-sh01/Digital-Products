@@ -1,12 +1,28 @@
 from django.shortcuts import render
 from django.views import View
 from django.http import HttpResponse
-from .models import Product, Category
+from .models import Product, Category, FeaturedProduct
+
+
+
+
 
 class ProductListView(View):
+    template_name = "../templates/products.html"
+
     def get(self, request):
-        products = Product.objects.all()
-        return render(request, '../templates/products.html', {'products': products})
+        products = Product.objects.prefetch_related(
+            "categories"
+        ).all()
+
+        categories = Category.objects.all()
+
+        context = {
+            "products": products,
+            "categories": categories,
+        }
+
+        return render(request, self.template_name, context)
 
 class ProductDetailView(View):
     def get(self, request, pk):
@@ -25,6 +41,19 @@ class ContactView(View):
         return render(request, "../templates/contact.html") 
 
 class IndexView(View):
-    def get(self, request):
-        return render(request, "../templates/index.html") 
+    template_name = "../templates/index.html"
 
+    def get(self, request):
+        featured_products = Product.objects.filter(
+            featured_entry__is_enable=True,
+            is_enable=True,
+        ).order_by(
+            "featured_entry__position",
+            "-featured_entry__created_time",
+        )[:4]
+
+        context = {
+            "featured_products": featured_products,
+        }
+
+        return render(request, self.template_name, context)

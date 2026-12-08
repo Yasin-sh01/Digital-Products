@@ -72,7 +72,6 @@
     document.querySelectorAll("[data-cart-subtotal], [data-cart-total]").forEach((element) => {
       element.textContent = formatPrice(subtotal);
     });
-    updateCartCount(cart);
   }
 
   function escapeHtml(value) {
@@ -103,7 +102,6 @@
     console.error("Unable to read the theme preference.", error);
   }
   setTheme(savedTheme === "dark" ? "dark" : "light");
-  updateCartCount(readCart());
   renderCart();
 
   document.querySelectorAll(".theme-toggle").forEach((button) => {
@@ -522,8 +520,13 @@ if (detailRoot) {
     const applyProductFilters = () => {
       const query = (search?.value || "").trim().toLocaleLowerCase("fa");
       let visible = cards.filter((card) => {
-        const categoryMatches = activeFilter === "all" || card.dataset.category === activeFilter;
-      const searchMatches =!query || fuzzyMatch(card.dataset.search || "", query);
+        const productCategories = (card.dataset.category || "")
+          .split(",")
+          .filter(Boolean);
+
+        const categoryMatches =
+          activeFilter === "all" || productCategories.includes(activeFilter);      
+          const searchMatches =!query || fuzzyMatch(card.dataset.search || "", query);
         card.hidden = !(categoryMatches && searchMatches);
         return !card.hidden;
       });
@@ -583,8 +586,5 @@ if (detailRoot) {
     showToast("عضویت خبرنامه در نسخه‌ی نمایشی به سرور متصل نیست.");
   });
 
-  document.querySelector("[data-checkout]")?.addEventListener("click", () => {
-    if (!readCart().length) showToast("سبد خریدت خالیه. اول یک محصول انتخاب کن.");
-    else showToast("اتصال به درگاه پرداخت در نسخه نمایشی فعال نیست.");
-  });
+  
 })();

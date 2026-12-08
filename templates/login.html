@@ -18,7 +18,7 @@
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
-  <header class="site-header"><a class="brand" href="{% url 'index' %}"><span class="brand-mark">d</span><span>دیجی<span class="brand-accent">نو</span></span></a><button class="menu-toggle icon-button" type="button" aria-label="باز کردن منو" aria-expanded="false"><span></span><span></span><span></span></button><nav class="main-nav" aria-label="ناوبری اصلی"><a class="nav-link" href="{% url 'index' %}">خانه</a><a class="nav-link" href="{% url 'product_list' %}">محصولات</a><a class="nav-link active" href="account.html">ورود / ثبت‌نام</a><a class="nav-link" href="{% url 'about' %}">درباره ما</a><a class="nav-link" href="{% url 'contact' %}">تماس با ما</a></nav><div class="header-actions"><button class="theme-toggle icon-button" type="button" aria-label="تغییر تم"><span class="theme-icon">☾</span></button><a class="cart-link icon-button" href="{% url 'cart' %}" aria-label="سبد خرید">🛍<span class="cart-count" data-cart-count>۰</span></a></div></header>
+  <header class="site-header"><a class="brand" href="{% url 'index' %}"><span class="brand-mark">d</span><span>دیجی<span class="brand-accent">نو</span></span></a><button class="menu-toggle icon-button" type="button" aria-label="باز کردن منو" aria-expanded="false"><span></span><span></span><span></span></button><nav class="main-nav" aria-label="ناوبری اصلی"><a class="nav-link" href="{% url 'index' %}">خانه</a><a class="nav-link" href="{% url 'product_list' %}">محصولات</a><a class="nav-link active" href="account.html">ورود / ثبت‌نام</a><a class="nav-link" href="{% url 'about' %}">درباره ما</a><a class="nav-link" href="{% url 'contact' %}">تماس با ما</a><a class="nav-link" href="{% url 'order_history' %}">تاریخچه سفارش ها</a><a class="nav-link" href="{% url 'my_purchases' %}">خرید های من</a><a class="nav-link" href="{% url 'profile' %}">پروفایل</a></nav><div class="header-actions"><button class="theme-toggle icon-button" type="button" aria-label="تغییر تم"><span class="theme-icon">☾</span></button><a class="cart-link icon-button" href="{% url 'cart' %}" aria-label="سبد خرید">🛍<span class="cart-count" data-cart-count>{{ cart_count|default:0 }}</span></a></div></header>
   <main>
     <section class="page-hero section-wrap"><div class="breadcrumbs"><a href="{% url 'index' %}">خانه</a><span>/</span><span>حساب کاربری</span></div><span class="eyebrow">خوش اومدی به جمع دیجینو</span><h1>یک قدم تا <span class="gradient-text">حساب کاربریت</span></h1><p>وارد شو یا حساب تازه بساز تا انتخاب‌های دیجیتالت را یک‌جا داشته باشی.</p></section>
     <section class="section-wrap auth-layout">
@@ -55,9 +55,12 @@
             required
         >
     </label>
+    
     <a class="login_email" href="{% url 'email_login' %}">ورود با ایمیل</a>
-
-
+    <br>
+    <br>
+    <a class="login_email" href="{% url 'register' %}">ثبت نام کنید</a>
+    <br><br>
     <button class="button button-primary auth-submit" type="submit">
         ارسال کد تأیید <span>←</span>
     </button>

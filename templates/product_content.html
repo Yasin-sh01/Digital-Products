@@ -1,58 +1,507 @@
 ```html
-{% load static %}
+{% load static price_filters %}
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ product.title }} | محتوای خریداری‌شده</title>
+    <meta name="theme-color" content="#f6f7fb">
+    <meta name="description" content="مشاهده و دریافت محتوای محصولات خریداری‌شده در دیجینو">
+
+    <title>{{ product.title }} | دیجینو</title>
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/account-subscriptions.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+
+    <style>
+        /* تنظیمات اصلی */
+        .purchased-page {
+            --purchase-accent: #795cff;
+            --purchase-accent-soft: rgba(121, 92, 255, .10);
+
+            width: min(100% - 28px, 960px);
+            margin: 0 auto;
+            padding: 20px 0 32px;
+            color: var(--text-color, var(--text, inherit));
+            text-align: center;
+        }
+
+        .purchased-page *,
+        .purchased-page *::before,
+        .purchased-page *::after {
+            box-sizing: border-box;
+        }
+
+        .purchased-page a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* سربرگ */
+        .purchase-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .purchase-brand {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            color: inherit;
+            font-size: 15px;
+            font-weight: 850;
+            text-decoration: none;
+        }
+
+        .purchase-brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #7050ff, #a080ff);
+            color: #fff;
+            font-size: 19px;
+            box-shadow: 0 5px 15px rgba(121, 92, 255, .2);
+        }
+
+        .purchase-hero {
+            max-width: 700px;
+            margin: 0 auto 24px;
+        }
+
+        .purchase-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 7px 12px;
+            margin-bottom: 9px;
+            border: 1px solid rgba(121, 92, 255, .2);
+            border-radius: 999px;
+            background: var(--purchase-accent-soft);
+            color: var(--purchase-accent);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .purchase-title {
+            margin: 0 auto 8px;
+            font-size: clamp(23px, 3.5vw, 34px);
+            font-weight: 900;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .purchase-description {
+            max-width: 580px;
+            margin: 0 auto;
+            color: var(--muted, var(--text-muted, #777));
+            font-size: 14px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        /* پنل اصلی */
+        .purchase-panel {
+            padding: 22px;
+            border: 1px solid var(--border-color, var(--border, #e7e8ef));
+            border-radius: 23px;
+            background: var(--card-bg, var(--surface, #fff));
+            box-shadow: 0 12px 35px rgba(30, 35, 70, .055);
+        }
+
+        .purchase-panel-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+            text-align: right;
+        }
+
+        .purchase-section-title {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 850;
+        }
+
+        .purchase-section-subtitle {
+            margin: 4px 0 0;
+            color: var(--muted, var(--text-muted, #777));
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .purchase-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 30px;
+            padding: 5px 11px;
+            border-radius: 10px;
+            background: var(--purchase-accent-soft);
+            color: var(--purchase-accent);
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* شبکه فایل‌ها */
+        .purchase-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: stretch;
+            gap: 14px;
+        }
+
+        .purchase-file {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            align-items: center;
+            padding: 19px 15px;
+            border: 1px solid var(--border-color, var(--border, #e7e8ef));
+            border-radius: 17px;
+            background: var(--surface, var(--card-bg, #fff));
+            transition: border-color .2s ease, transform .2s ease;
+        }
+
+        .purchase-file:hover {
+            transform: translateY(-2px);
+            border-color: rgba(121, 92, 255, .55);
+        }
+
+        .purchase-file-icon {
+            display: grid;
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            place-items: center;
+            margin-bottom: 11px;
+            border-radius: 14px;
+            background: var(--purchase-accent-soft);
+            font-size: 22px;
+        }
+
+        .purchase-file-title {
+            width: 100%;
+            margin: 0 0 5px;
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .purchase-file-type {
+            margin-bottom: 14px;
+            color: var(--muted, var(--text-muted, #777));
+            font-size: 11px;
+        }
+
+        .purchase-media {
+            width: 100%;
+            margin: 0 0 14px;
+        }
+
+        .purchase-media video {
+            display: block;
+            width: 100%;
+            max-height: 320px;
+            border-radius: 12px;
+            background: #111;
+        }
+
+        .purchase-media audio {
+            display: block;
+            width: 100%;
+        }
+
+        .purchase-actions {
+            display: flex;
+            width: 100%;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .purchase-btn {
+            display: inline-flex;
+            min-height: 40px;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 13px;
+            border: 1px solid var(--border-color, var(--border, #e4e5ed));
+            border-radius: 11px;
+            background: var(--card-bg, var(--surface, #fff));
+            color: inherit;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 750;
+            line-height: 1.5;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .2s ease, opacity .2s ease;
+        }
+
+        .purchase-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .purchase-btn-primary {
+            border-color: transparent;
+            background: linear-gradient(135deg, #7357ff, #9275ff);
+            color: #fff;
+        }
+
+        /* حالت بدون فایل */
+        .purchase-empty {
+            grid-column: 1 / -1;
+            padding: 30px 16px;
+            border: 1px dashed var(--border-color, var(--border, #d9dbe6));
+            border-radius: 16px;
+        }
+
+        .purchase-empty-icon {
+            margin-bottom: 8px;
+            font-size: 32px;
+        }
+
+        .purchase-empty h3 {
+            margin: 0 0 7px;
+            font-size: 16px;
+            font-weight: 850;
+        }
+
+        .purchase-empty p {
+            margin: 0;
+            color: var(--muted, var(--text-muted, #777));
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        /* پایین صفحه */
+        .purchase-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        /* موبایل */
+        @media (max-width: 600px) {
+            .purchased-page {
+                width: min(100% - 20px, 960px);
+                padding-top: 14px;
+            }
+
+            .purchase-topbar {
+                margin-bottom: 17px;
+            }
+
+            .purchase-hero {
+                margin-bottom: 19px;
+            }
+
+            .purchase-title {
+                font-size: 24px;
+            }
+
+            .purchase-description {
+                font-size: 13px;
+            }
+
+            .purchase-panel {
+                padding: 14px;
+                border-radius: 18px;
+            }
+
+            .purchase-panel-heading {
+                margin-bottom: 14px;
+            }
+
+            .purchase-section-title {
+                font-size: 17px;
+            }
+
+            .purchase-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 11px;
+            }
+
+            .purchase-file {
+                padding: 17px 13px;
+            }
+
+            .purchase-file-title {
+                font-size: 14px;
+            }
+
+            .purchase-actions {
+                max-width: 340px;
+                margin-right: auto;
+                margin-left: auto;
+            }
+
+            .purchase-btn {
+                flex: 1 1 120px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .purchase-file,
+            .purchase-btn {
+                transition: none;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <main class="section-wrap">
-        <h1>{{ product.title }}</h1>
-        <p>{{ product.description }}</p>
+    <main class="purchased-page">
 
-        <h2>محتوای محصول</h2>
+        <div class="purchase-topbar">
+            <a class="purchase-brand" href="{% url 'product_list' %}">
+                <span class="purchase-brand-mark">د</span>
+                <span>دیجینو</span>
+            </a>
+        </div>
 
-        {% for file in files %}
-            <section class="cart-item">
-                <div class="cart-item-info">
-                    <h3>{{ file.title }}</h3>
+        <header class="purchase-hero">
+            <span class="purchase-label">
+                <span aria-hidden="true">✦</span>
+                کتابخانه محتوای شما
+            </span>
 
-                    {% if file.File_type == "video" %}
-                        <video controls width="100%">
-                            <source
-                                src="{% url 'purchased_file' file.pk %}"
-                            >
-                            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
-                        </video>
+            <h1 class="purchase-title">{{ product.title }}</h1>
 
-                    {% elif file.File_type == "audio" %}
-                        <audio controls>
-                            <source
-                                src="{% url 'purchased_file' file.pk %}"
-                            >
-                        </audio>
+            {% if product.description %}
+                <p class="purchase-description">{{ product.description }}</p>
+            {% else %}
+                <p class="purchase-description">
+                    تمام فایل‌های این محصول را از اینجا مشاهده و دریافت کنید.
+                </p>
+            {% endif %}
+        </header>
 
-                    {% else %}
-                        <a
-                            href="{% url 'purchased_file' file.pk %}"
-                            target="_blank"
-                            rel="noopener"
-                        >
-                            مشاهده یا باز کردن فایل
-                        </a>
-                    {% endif %}
+        <section class="purchase-panel">
+            <div class="purchase-panel-heading">
+                <div>
+                    <h2 class="purchase-section-title">محتوای محصول</h2>
+                    <p class="purchase-section-subtitle">
+                        فایل‌های خریداری‌شده شما
+                    </p>
                 </div>
-            </section>
-        {% empty %}
-            <p>هنوز فایلی برای این محصول ثبت نشده است.</p>
-        {% endfor %}
 
-        <a href="{% url 'my_purchases' %}">
-            بازگشت به خریدهای من
-        </a>
+                <span class="purchase-count">
+                    {% if files %}
+                        فایل‌های محصول
+                    {% else %}
+                        بدون فایل
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="purchase-grid">
+                {% for file in files %}
+                    <article class="purchase-file">
+
+                        <div class="purchase-file-icon" aria-hidden="true">
+                            {% if file.File_type == "video" %}
+                                🎬
+                            {% elif file.File_type == "audio" %}
+                                🎧
+                            {% else %}
+                                📄
+                            {% endif %}
+                        </div>
+
+                        <h3 class="purchase-file-title">
+                            {{ file.title }}
+                        </h3>
+
+                        <span class="purchase-file-type">
+                            {% if file.File_type == "video" %}
+                                فایل ویدیویی
+                            {% elif file.File_type == "audio" %}
+                                فایل صوتی
+                            {% else %}
+                                فایل قابل دریافت
+                            {% endif %}
+                        </span>
+
+                        {% if file.File_type == "video" %}
+                            <div class="purchase-media">
+                                <video controls preload="metadata" playsinline>
+                                    <source src="{% url 'purchased_file' file.pk %}">
+                                    مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                                </video>
+                            </div>
+                        {% elif file.File_type == "audio" %}
+                            <div class="purchase-media">
+                                <audio controls preload="metadata">
+                                    <source src="{% url 'purchased_file' file.pk %}">
+                                    مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
+                                </audio>
+                            </div>
+                        {% endif %}
+
+                        <div class="purchase-actions">
+                            <a
+                                class="purchase-btn purchase-btn-primary"
+                                href="{% url 'purchased_file' file.pk %}"
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                مشاهده فایل
+                            </a>
+
+                            <a
+                                class="purchase-btn"
+                                href="{% url 'purchased_file' file.pk %}?download=1"
+                            >
+                                ↓ دریافت فایل
+                            </a>
+                        </div>
+
+                    </article>
+                {% empty %}
+                    <div class="purchase-empty">
+                        <div class="purchase-empty-icon" aria-hidden="true">
+                            📦
+                        </div>
+
+                        <h3>هنوز فایلی اضافه نشده است</h3>
+
+                        <p>
+                            در حال حاضر فایلی برای این محصول ثبت نشده است.
+                            بعداً دوباره بررسی کنید.
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <footer class="purchase-footer">
+            <a class="purchase-btn" href="{% url 'my_purchases' %}">
+                ← بازگشت به خریدهای من
+            </a>
+
+            <a class="purchase-btn" href="{% url 'product_list' %}">
+                مشاهده محصولات
+            </a>
+        </footer>
+
     </main>
 </body>
 </html>

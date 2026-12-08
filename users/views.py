@@ -25,6 +25,11 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth import update_session_auth_hash
 from .forms import ChangePasswordForm
 
+from django.urls import reverse_lazy
+from django.views.generic import UpdateView
+
+
+
 
 
 class AccountView(View):
@@ -193,7 +198,9 @@ class RegisterView(View):
     template_name = "../templates/Register.html"
 
     def get(self, request):
-        return render(request, self.template_name, {'Register':RegisterForm()})
+        return render(request, self.template_name, {
+        "register_form": RegisterForm(),
+    })
 
     def post(self, request):
         form = RegisterForm(request.POST)
@@ -441,28 +448,18 @@ class VerifyEmailCodeView(View):
 
 
 
+
+
+
 class ProfileView(LoginRequiredMixin, View):
     template_name = "../templates/profile.html"
 
     def get(self, request):
-        return render(
-            request,
-            self.template_name,
-            {"user_profile": request.user},
-        )
-
-
-
-class ProfileEditView(LoginRequiredMixin, View):
-    template_name = "../templates/profile_edit.html"
-
-    def get(self, request):
         form = ProfileEditForm(user=request.user)
-        return render(
-            request,
-            self.template_name,
-            {"form": form},
-        )
+
+        return render(request, self.template_name, {
+            "form": form,
+        })
 
     def post(self, request):
         form = ProfileEditForm(
@@ -471,26 +468,33 @@ class ProfileEditView(LoginRequiredMixin, View):
         )
 
         if not form.is_valid():
-            return render(
-                request,
-                self.template_name,
-                {"form": form},
-            )
+            return render(request, self.template_name, {
+                "form": form,
+            })
 
         new_username = form.cleaned_data["username"]
+        new_first_name = form.cleaned_data["first_name"]
+        new_last_name = form.cleaned_data["last_name"]
         new_email = form.cleaned_data["email"]
 
         request.user.username = new_username
-        request.user.save(update_fields=["username"])
+        request.user.first_name = new_first_name
+        request.user.last_name = new_last_name
 
+        request.user.save(update_fields=[
+            "username",
+            "first_name",
+            "last_name",
+        ])
+        # اگر ایمیل تغییر نکرده، کار تمام است.
         if new_email == request.user.email:
             messages.success(
                 request,
-                "نام کاربری با موفقیت به‌روزرسانی شد.",
+                "اطلاعات پروفایل با موفقیت ذخیره شد.",
             )
             return redirect("profile")
 
-        # ایمیل جدید را تا زمان تأیید، روی حساب ذخیره نمی‌کنیم.
+        # بررسی محدودیت ارسال کد
         now = timezone.now()
 
         recent_code = EmailOTP.objects.filter(
@@ -503,8 +507,9 @@ class ProfileEditView(LoginRequiredMixin, View):
                 request,
                 "برای دریافت کد جدید، کمی صبر کن.",
             )
-            return redirect("profile_edit")
+            return redirect("profile")
 
+        # غیرفعال کردن کدهای قبلی
         EmailOTP.objects.filter(
             email__iexact=new_email,
             is_used=False,
@@ -541,8 +546,9 @@ class ProfileEditView(LoginRequiredMixin, View):
                 request,
                 "ارسال کد تأیید ناموفق بود.",
             )
-            return redirect("profile_edit")
+            return redirect("profile")
 
+        # نگهداری اطلاعات لازم برای تأیید ایمیل
         request.session["pending_otp_email"] = new_email
         request.session["pending_otp_purpose"] = "profile_email"
         request.session["pending_profile_update"] = {
@@ -555,7 +561,6 @@ class ProfileEditView(LoginRequiredMixin, View):
             "کد تأیید به ایمیل جدید ارسال شد.",
         )
         return redirect("verify_email_code")
-
 
 
 

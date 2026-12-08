@@ -12,12 +12,13 @@
     <a class="nav-link" href="{% url 'login' %}">ورود / ثبت نام</a>
     <a class="nav-link active" href="{% url 'about' %}">درباره ما</a>
     <a class="nav-link" href="{% url 'contact' %}">تماس با ما</a>
+    <a class="nav-link" href="{% url 'order_history' %}">تاریخچه سفارش ها</a><a class="nav-link" href="{% url 'my_purchases' %}">خرید های من</a><a class="nav-link" href="{% url 'profile' %}">پروفایل</a>
 </nav>
 <div class="header-actions">
     <button class="theme-toggle icon-button" type="button" aria-label="تغییر تم">
         <span class="theme-icon">☾</span>
     </button>
-    <a class="cart-link icon-button" href="{% url 'cart' %}" aria-label="سبد خرید">🛍<span class="cart-count" data-cart-count>۰</span></a>
+    <a class="cart-link icon-button" href="{% url 'cart' %}" aria-label="سبد خرید">🛍<span class="cart-count" data-cart-count>{{ cart_count|default:0 }}</span></a>
     <a class="button button-small button-primary header-cta" href="{% url 'product_list' %}">شروع خرید <span>←</span></a>
 </div>
 </header>

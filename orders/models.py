@@ -71,9 +71,11 @@ class OrderItem(models.Model):
         related_name="items",
     )
     product = models.ForeignKey(
-        "products.Product",
-        on_delete=models.PROTECT,
-    )
+    "products.Product",
+    on_delete=models.SET_NULL,
+    null=True,
+    blank=True,
+)
     product_name = models.CharField(max_length=255)
     unit_price = models.PositiveBigIntegerField()
     quantity = models.PositiveIntegerField(default=1)

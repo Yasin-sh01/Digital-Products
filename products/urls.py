@@ -6,6 +6,6 @@ urlpatterns = [
     path('products/<int:pk>/', ProductDetailView.as_view(), name='product_detail'),
     path('about/', AboutView.as_view(), name='about'),
     path('contact/', ContactView.as_view(), name='contact'),
-    path('index/', IndexView.as_view(), name='index'),
+    path('', IndexView.as_view(), name='index'),
 
 ]

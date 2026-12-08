@@ -2,47 +2,385 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>خریدهای من | دیجینو</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-<body>
-    <main class="section-wrap">
-        <h1>خریدهای من</h1>
-        <p>محصولات دیجیتالی که خریداری کرده‌ای.</p>
+    <meta name="theme-color" content="#f7f8fc">
 
-        {% for product in products %}
-            <article class="cart-item">
+    <title>خریدهای من | دیجینو</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/account-subscriptions.css' %}">
+
+    <script src="{% static 'js/app.js' %}" defer></script>
+
+    <style>
+        .purchases-page {
+            width: min(100% - 32px, 920px);
+            margin: 45px auto 60px;
+            color: var(--text, #25233a);
+        }
+
+        .purchases-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .purchases-heading-icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 34px;
+            background: linear-gradient(135deg, #7955e8, #a58af7);
+            box-shadow: 0 10px 28px rgba(121, 85, 232, .22);
+        }
+
+        .purchases-heading h1 {
+            margin: 0 0 12px;
+            font-size: clamp(25px, 4vw, 34px);
+            font-weight: 900;
+        }
+
+        .purchases-heading p {
+            margin: 0;
+            color: var(--muted, #85849a);
+            line-height: 1.9;
+        }
+
+        .purchase-card {
+            display: grid;
+            grid-template-columns: 190px minmax(0, 1fr);
+            gap: 25px;
+            align-items: center;
+            padding: 22px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border, #eae7f5);
+            border-radius: 22px;
+            background: var(--surface, #fff);
+            box-shadow: 0 8px 28px rgba(40, 30, 80, .045);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .purchase-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 35px rgba(40, 30, 80, .09);
+        }
+
+        .purchase-image-wrap {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            border-radius: 16px;
+            background: var(--input-bg, #f3efff);
+        }
+
+        .purchase-image {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            transition: transform .3s ease;
+        }
+
+        .purchase-card:hover .purchase-image {
+            transform: scale(1.035);
+        }
+
+        .purchase-image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            color: #7955e8;
+            font-size: 42px;
+        }
+
+        .purchase-content {
+            min-width: 0;
+        }
+
+        .purchase-label {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 6px 12px;
+            border-radius: 9px;
+            background: rgba(121, 85, 232, .09);
+            color: #7955e8;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .purchase-title {
+            margin: 0 0 12px;
+            font-size: 20px;
+            line-height: 1.8;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .purchase-description {
+            margin: 0 0 20px;
+            color: var(--muted, #85849a);
+            font-size: 14px;
+            line-height: 2;
+            overflow-wrap: anywhere;
+        }
+
+        .purchase-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding-top: 17px;
+            border-top: 1px solid var(--border, #eae7f5);
+        }
+
+        .purchase-info {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            color: var(--muted, #85849a);
+            font-size: 12px;
+        }
+
+        .purchase-info-icon {
+            color: #7955e8;
+            font-size: 20px;
+        }
+
+        .purchase-button {
+            flex-shrink: 0;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 17px;
+            min-height: 43px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #7955e8, #6238e8);
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 6px 16px rgba(121, 85, 232, .19);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .purchase-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 22px rgba(121, 85, 232, .28);
+        }
+
+        .purchases-empty {
+            padding: 42px 22px;
+            text-align: center;
+            border: 1px dashed #c9b8ff;
+            border-radius: 20px;
+            background: var(--surface, #fff);
+        }
+
+        .purchases-empty-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 23px;
+            background: rgba(121, 85, 232, .10);
+            font-size: 32px;
+        }
+
+        .purchases-empty h2 {
+            margin: 0 0 10px;
+            font-size: 21px;
+        }
+
+        .purchases-empty p {
+            margin: 0 0 22px;
+            color: var(--muted, #85849a);
+            line-height: 2;
+            font-size: 14px;
+        }
+
+        .purchases-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+            padding: 18px;
+            border: 1px solid var(--border, #eae7f5);
+            border-radius: 18px;
+            background: var(--surface, #fff);
+        }
+
+        .purchases-nav-link {
+            padding: 10px 15px;
+            border-radius: 11px;
+            color: var(--text, #25233a);
+            text-decoration: none;
+            font-size: 13px;
+            transition: background .2s ease;
+        }
+
+        .purchases-nav-link:hover {
+            background: rgba(121, 85, 232, .09);
+            color: #7955e8;
+        }
+
+        @media (max-width: 650px) {
+            .purchases-page {
+                margin: 30px auto 40px;
+            }
+
+            .purchase-card {
+                grid-template-columns: 1fr;
+                gap: 18px;
+                padding: 16px;
+                border-radius: 18px;
+            }
+
+            .purchase-image-wrap {
+                max-height: 260px;
+                aspect-ratio: 16 / 9;
+            }
+
+            .purchase-title {
+                font-size: 18px;
+            }
+
+            .purchase-footer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .purchase-button {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .purchases-actions {
+                gap: 5px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .purchase-card,
+            .purchase-image,
+            .purchase-button {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="section-wrap purchases-page">
+
+    <header class="purchases-heading">
+        <div class="purchases-heading-icon" aria-hidden="true">▣</div>
+        <h1>خریدهای من</h1>
+        <p>محصولات دیجیتالی که خریداری کرده‌ای، همیشه از اینجا در دسترس هستند.</p>
+    </header>
+
+    {% for product in products %}
+        <article class="purchase-card">
+
+            <div class="purchase-image-wrap">
                 {% if product.avatar %}
                     <img
                         src="{{ product.avatar.url }}"
                         alt="{{ product.title }}"
-                        class="cart-item-image"
+                        class="purchase-image"
+                        loading="lazy"
                     >
+                {% else %}
+                    <div class="purchase-image-placeholder" aria-hidden="true">
+                        ▧
+                    </div>
                 {% endif %}
+            </div>
 
-                <div class="cart-item-info">
-                    <h2>{{ product.title }}</h2>
-                    <p>{{ product.description }}</p>
+            <div class="purchase-content">
+
+                <span class="purchase-label">محصول خریداری‌شده</span>
+
+                <h2 class="purchase-title">{{ product.title }}</h2>
+
+                <p class="purchase-description">
+                    {{ product.description|default:"محتوای خریداری‌شده شما آماده مشاهده است."|truncatewords:30 }}
+                </p>
+
+                <div class="purchase-footer">
+
+                    <div class="purchase-info">
+                        <span class="purchase-info-icon" aria-hidden="true">▤</span>
+                        <span>محتوای دیجیتال</span>
+                    </div>
 
                     <a
-                        class="button button-primary"
+                        class="purchase-button"
                         href="{% url 'product_content' product.pk %}"
                     >
+                        <span aria-hidden="true">◉</span>
                         مشاهده محتوا
                     </a>
+
                 </div>
-            </article>
-        {% empty %}
-            <div class="empty-cart">
-                <h2>هنوز خریدی نداری</h2>
-                <p>بعد از پرداخت موفق، محصولاتت اینجا نمایش داده می‌شوند.</p>
-                <a href="{% url 'product_list' %}">
-                    مشاهده محصولات
-                </a>
             </div>
-        {% endfor %}
-    </main>
+
+        </article>
+    {% empty %}
+        <section class="purchases-empty">
+
+            <div class="purchases-empty-icon" aria-hidden="true">🛍️</div>
+
+            <h2>هنوز خریدی نداری</h2>
+
+            <p>
+                بعد از پرداخت موفق، محصولات خریداری‌شده‌ات در این صفحه نمایش داده می‌شوند.
+            </p>
+
+            <a
+                href="{% url 'product_list' %}"
+                class="purchase-button"
+            >
+                مشاهده محصولات
+            </a>
+
+        </section>
+    {% endfor %}
+
+    <nav class="purchases-actions" aria-label="دسترسی سریع">
+        <a href="{% url 'profile' %}" class="purchases-nav-link">
+            پروفایل من
+        </a>
+
+        <a href="{% url 'order_history' %}" class="purchases-nav-link">
+            تاریخچه سفارش‌ها
+        </a>
+
+        <a href="{% url 'cart' %}" class="purchases-nav-link">
+            سبد خرید
+        </a>
+
+        <a href="{% url 'index' %}" class="purchases-nav-link">
+            بازگشت به فروشگاه
+        </a>
+    </nav>
+
+</main>
+
 </body>
 </html>

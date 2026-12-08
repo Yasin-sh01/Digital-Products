@@ -1,82 +1,500 @@
+{% load price_filters %}
 {% load static %}
 <!doctype html>
 <html lang="fa" dir="rtl">
+
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="خرید آنلاین انواع محصولات دیجیتال، هدفون، ساعت هوشمند، اسپیکر و لوازم جانبی با ضمانت اصالت از دیجینو.">
-  <meta property="og:title" content="محصولات دیجیتال | دیجینو"><meta property="og:description" content="جدیدترین گجت‌ها و محصولات دیجیتال را در دیجینو ببینید."><meta property="og:type" content="website">
-  <title>محصولات دیجیتال | دیجینو</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
-  <link rel="stylesheet" href="{% static 'css/account-subscriptions.css' %}">
-  <script src="{% static 'js/app.js' %}" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fc">
+
+    <meta
+        name="description"
+        content="خرید محصولات دیجیتال از دیجینو؛ مشاهده مشخصات، قیمت و انتخاب محصولات موردنظر."
+    >
+
+    <meta property="og:title" content="محصولات دیجیتال | دیجینو">
+    <meta property="og:description" content="محصولات دیجیتال را در فروشگاه دیجینو ببینید.">
+    <meta property="og:type" content="website">
+
+    <title>محصولات دیجیتال | دیجینو</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/account-subscriptions.css' %}">
+
+    <script src="{% static 'js/app.js' %}" defer></script>
+
+    <style>
+        /* چیدمان کلی محصولات */
+        .catalog-layout {
+            align-items: start;
+            gap: 28px;
+        }
+
+        .catalog-content {
+            min-width: 0;
+        }
+
+        .catalog-grid {
+            align-items: stretch;
+        }
+
+        /* کارت محصول */
+        .catalog-grid .product-card {
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        /* جایگاه تصویر؛ بدون قاب و پس‌زمینه اضافه */
+        .catalog-grid a.product-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 220px;
+            padding: 0;
+            overflow: hidden;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            text-decoration: none;
+        }
+
+        .catalog-grid a.product-visual::before,
+        .catalog-grid a.product-visual::after {
+            display: none;
+            content: none;
+        }
+
+        /* خود تصویر محصول */
+        .catalog-grid .product-visual img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            padding: 10px;
+            transition: transform .25s ease;
+        }
+
+        .catalog-grid .product-visual:hover img {
+            transform: scale(1.04);
+        }
+
+        /* جایگزین برای محصول بدون تصویر */
+        .product-image-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            color: #8b5cf6;
+            font-size: 42px;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+        }
+
+        /* اطلاعات محصول */
+        .catalog-grid .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .catalog-grid .product-info h3 {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .catalog-grid .product-title-link {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .catalog-grid .product-title-link:hover {
+            color: #8b5cf6;
+        }
+
+        .catalog-grid .product-description {
+            margin: 0;
+            font-size: 13px;
+            line-height: 2;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            overflow: hidden;
+            color: var(--muted-text, #77788b);
+        }
+
+        .catalog-grid .product-buy {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 12px;
+        }
+
+        .catalog-grid .product-price {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .catalog-grid .product-price strong {
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .catalog-grid .product-price small {
+            font-size: 11px;
+        }
+
+        .catalog-grid .add-cart {
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .catalog-grid .product-add-form {
+            margin: 0;
+        }
+
+        .empty-search {
+            margin-top: 25px;
+            padding: 22px;
+            border: 1px dashed rgba(139, 92, 246, .35);
+            border-radius: 16px;
+            text-align: center;
+            line-height: 2;
+        }
+
+        .empty-search[hidden] {
+            display: none;
+        }
+
+        /* موبایل */
+        @media (max-width: 600px) {
+            .catalog-layout {
+                gap: 20px;
+            }
+
+            .catalog-grid a.product-visual {
+                height: 180px;
+            }
+
+            .catalog-grid .product-info h3 {
+                font-size: 14px;
+            }
+
+            .catalog-grid .product-price strong {
+                font-size: 14px;
+            }
+        }
+
+    </style>
 </head>
 
-<body><div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
-  <header class="site-header"><a class="brand" href="{% url 'index' %}"><span class="brand-mark">d</span><span>دیجی<span class="brand-accent">نو</span></span></a><button class="menu-toggle icon-button" type="button" aria-label="باز کردن منو" aria-expanded="false"><span></span><span></span><span></span></button><nav class="main-nav" aria-label="ناوبری اصلی"><a class="nav-link" href="{% url 'index' %}">خانه</a><a class="nav-link active" href="{% url 'product_list' %}">محصولات</a><a class="nav-link" href="{% url 'login' %}">ورود / ثبت نام</a><a class="nav-link" href="{% url 'about' %}">درباره ما</a><a class="nav-link" href="{% url 'contact' %}">تماس با ما</a></nav><div class="header-actions"><button class="theme-toggle icon-button" type="button" aria-label="تغییر تم"><span class="theme-icon">☾</span></button><a class="cart-link icon-button" href="{% url 'cart' %}" aria-label="سبد خرید">🛍<span class="cart-count" data-cart-count>۰</span></a><a class="button button-small button-primary header-cta" href="{% url 'product_list' %}">خرید کن <span>←</span></a></div></header>
-  <main><section class="page-hero section-wrap"><div class="breadcrumbs"><a href="{% url 'index' %}">خانه</a><span>/</span><span>محصولات</span></div><span class="eyebrow">کالکشن دیجینو</span><h1>چیزهای خوب، <span class="gradient-text">برای زندگی بهتر</span></h1><p>محصولی را پیدا کن که با سبک زندگی تو جور باشد.</p></section>
-    <section class="section-wrap catalog-layout"><aside class="catalog-sidebar"><div class="sidebar-heading"><h2>دسته‌بندی</h2><span>⌕</span></div><button class="filter-chip active" type="button" data-filter="all">همه محصولات <span>۱۲</span></button><button class="filter-chip" type="button" data-filter="audio">صوتی و تصویری <span>۴</span></button><button class="filter-chip" type="button" data-filter="wearable">گجت‌های پوشیدنی <span>۳</span></button><button class="filter-chip" type="button" data-filter="accessories">لوازم جانبی <span>۳</span></button><button class="filter-chip" type="button" data-filter="smart">خانه هوشمند <span>۲</span></button><div class="sidebar-note"><span>✧</span><strong>انتخاب با خیال راحت</strong><small>تمام محصولات با ضمانت اصالت کالا</small></div></aside>
-      <div class="catalog-content"><div class="catalog-toolbar"><label class="search-field"><span>⌕</span><input type="search" placeholder="دنبال چی می‌گردی؟" aria-label="جستجوی محصولات" data-product-search></label><label class="sort-select"><span>مرتب‌سازی:</span><select aria-label="مرتب‌سازی محصولات" data-product-sort><option value="featured">پیشنهاد دیجینو</option><option value="price-asc">ارزان‌ترین</option><option value="price-desc">گران‌ترین</option></select></label></div>
-       <div class="product-grid catalog-grid" data-product-grid>
+<body>
 
-    {% for product in products %}
+    <!-- پس‌زمینه -->
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
 
-        <article class="product-card"
-            data-search="{{ product.name }} {{ product.description|default:'' }}">
+    <!-- هدر سایت -->
+    <header class="site-header">
 
-        <a href="{% url 'product_detail' pk=product.pk %}"
-   class="product-visual">
+        <a class="brand" href="{% url 'index' %}" aria-label="صفحه اصلی دیجینو">
+            <span class="brand-mark">d</span>
+            <span>دیجی<span class="brand-accent">نو</span></span>
+        </a>
 
-    {% if product.image %}
-        <img
-            src="{{ product.image.url }}"
-            alt="{{ product.name }}"
-            style="width: 100%; height: 100%; object-fit: contain;"
+        <button
+            class="menu-toggle icon-button"
+            type="button"
+            aria-label="باز کردن منو"
+            aria-expanded="false"
         >
-    {% endif %}
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
-</a>
+        <nav class="main-nav" aria-label="ناوبری اصلی">
+            <a class="nav-link" href="{% url 'index' %}">خانه</a>
+            <a class="nav-link active" href="{% url 'product_list' %}">محصولات</a>
+            <a class="nav-link" href="{% url 'login' %}">ورود / ثبت‌نام</a>
+            <a class="nav-link" href="{% url 'about' %}">درباره ما</a>
+            <a class="nav-link" href="{% url 'contact' %}">تماس با ما</a>
+            <a class="nav-link" href="{% url 'order_history' %}">تاریخچه سفارش‌ها</a>
+            <a class="nav-link" href="{% url 'my_purchases' %}">خریدهای من</a>
+            <a class="nav-link" href="{% url 'profile' %}">پروفایل</a>
+        </nav>
 
-        <div class="product-info">
+        <div class="header-actions">
 
-<h3>
-    <a href="{% url 'product_detail' pk=product.pk %}"
-       style="color: inherit; text-decoration: none;">
-        {{ product.name }}
-    </a>
-</h3>
-            <p>{{ product.description }}</p>
+            <button
+                class="theme-toggle icon-button"
+                type="button"
+                aria-label="تغییر تم"
+            >
+                <span class="theme-icon">☾</span>
+            </button>
 
-            <div class="product-buy">
-                <div>
-                    <strong>{{ product.price }}</strong>
-                    <small>تومان</small>
+            <a
+                class="cart-link icon-button"
+                href="{% url 'cart' %}"
+                aria-label="سبد خرید"
+            >
+                🛍
+                <span class="cart-count" data-cart-count>۰</span>
+            </a>
+
+            <a
+                class="button button-small button-primary header-cta"
+                href="{% url 'product_list' %}"
+            >
+                خرید کن <span aria-hidden="true">←</span>
+            </a>
+
+        </div>
+    </header>
+
+    <main>
+
+        <!-- معرفی صفحه -->
+        <section class="page-hero section-wrap">
+
+            <div class="breadcrumbs">
+                <a href="{% url 'index' %}">خانه</a>
+                <span aria-hidden="true">/</span>
+                <span>محصولات</span>
+            </div>
+
+            <span class="eyebrow">کالکشن دیجینو</span>
+
+            <h1>
+                چیزهای خوب،
+                <span class="gradient-text">برای زندگی بهتر</span>
+            </h1>
+
+            <p>
+                محصولی را پیدا کن که با سبک زندگی تو جور باشد.
+            </p>
+
+        </section>
+
+        <!-- کاتالوگ -->
+        <section class="section-wrap catalog-layout">
+
+            <!-- فیلترها -->
+            <aside class="catalog-sidebar">
+
+                <div class="sidebar-heading">
+                    <h2>دسته‌بندی</h2>
+                    <span aria-hidden="true">⌕</span>
                 </div>
 
                 <button
-                    class="add-cart"
-                    data-add-to-cart
-                    data-id="{{ product.id }}"
-                    data-name="{{ product.name }}"
-                    data-price="{{ product.price }}"
-                    aria-label="افزودن به سبد خرید">
-                    +
+                    class="filter-chip active"
+                    type="button"
+                    data-filter="all"
+                >
+                    همه محصولات
+                    <span>{{ products|length }}</span>
                 </button>
+
+                {% for category in categories %}
+                    <button
+                        class="filter-chip"
+                        type="button"
+                        data-filter="{{ category.pk }}"
+                    >
+                        {{ category.title }}
+                        <span>{{ category.product_set.count }}</span>
+                    </button>
+                {% endfor %}
+
+                <div class="sidebar-note">
+                    <span aria-hidden="true">✧</span>
+                    <strong>انتخاب با خیال راحت</strong>
+                    <small>محصول موردنظرت را با دقت بررسی کن.</small>
+                </div>
+
+            </aside>
+
+            <!-- محصولات -->
+            <div class="catalog-content">
+
+                <div class="catalog-toolbar">
+
+                    <label class="search-field">
+                        <span aria-hidden="true">⌕</span>
+                        <input
+                            type="search"
+                            placeholder="دنبال چی می‌گردی؟"
+                            aria-label="جستجوی محصولات"
+                            data-product-search
+                        >
+                    </label>
+
+                    <label class="sort-select">
+                        <span>مرتب‌سازی:</span>
+
+                        <select
+                            aria-label="مرتب‌سازی محصولات"
+                            data-product-sort
+                        >
+                            <option value="featured">پیشنهاد دیجینو</option>
+                            <option value="price-asc">ارزان‌ترین</option>
+                            <option value="price-desc">گران‌ترین</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <div class="product-grid catalog-grid" data-product-grid>
+
+                    {% for product in products %}
+
+                        <article
+                            class="product-card"
+                            data-search="{{ product.title }} {{ product.description|default:'' }}"
+                            data-price="{{ product.price|default:0 }}"
+                            data-category="{% for category in product.categories.all %}{{ category.pk }}{% if not forloop.last %},{% endif %}{% endfor %}"
+                        >
+
+                            <!-- تصویر و لینک جزئیات -->
+                            <a
+                                href="{% url 'product_detail' pk=product.pk %}"
+                                class="product-visual"
+                                aria-label="مشاهده {{ product.title }}"
+                            >
+
+                                {% if product.avatar %}
+                                    <img
+                                        src="{{ product.avatar.url }}"
+                                        alt="{{ product.title }}"
+                                        width="400"
+                                        height="300"
+                                        loading="lazy"
+                                        decoding="async"
+                                    >
+                                {% else %}
+                                    <span
+                                        class="product-image-placeholder"
+                                        aria-hidden="true"
+                                    >✧</span>
+                                {% endif %}
+
+                            </a>
+
+                            <!-- اطلاعات محصول -->
+                            <div class="product-info">
+
+                                <h3>
+                                    <a
+                                        href="{% url 'product_detail' pk=product.pk %}"
+                                        class="product-title-link"
+                                    >
+                                        {{ product.title }}
+                                    </a>
+                                </h3>
+
+                                <p class="product-description">
+                                    {{ product.description|default:"توضیحی برای این محصول ثبت نشده است." }}
+                                </p>
+
+                                <!-- قیمت و افزودن به سبد -->
+                                <div class="product-buy">
+
+                                    <div class="product-price">
+                                        <strong>{{ product.price|price_format }}</strong>
+                                        <small>تومان</small>
+                                    </div>
+
+                                    <form
+                                        method="post"
+                                        action="{% url 'add_to_cart' product.pk %}"
+                                        class="product-add-form"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button
+                                            class="add-cart"
+                                            type="submit"
+                                            aria-label="افزودن {{ product.title }} به سبد خرید"
+                                            title="افزودن به سبد خرید"
+                                        >
+                                            +
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <p>هنوز محصولی ثبت نشده است.</p>
+
+                    {% endfor %}
+
+                </div>
+
+                <p class="empty-search" data-empty-search hidden>
+                    محصولی با این مشخصات پیدا نکردیم.
+                    یک عبارت دیگر را امتحان کن.
+                </p>
+
             </div>
+
+        </section>
+
+    </main>
+
+    <!-- فوتر -->
+    <footer class="site-footer">
+
+        <div class="footer-bottom section-wrap">
+
+            <a class="brand" href="{% url 'index' %}">
+                <span class="brand-mark">d</span>
+                <span>دیجی<span class="brand-accent">نو</span></span>
+            </a>
+
+            <span>© ۱۴۰۵ دیجینو. همه حقوق محفوظ است.</span>
+
+            <span>
+                <a href="{% url 'contact' %}">پشتیبانی و تماس با ما</a>
+            </span>
 
         </div>
 
-    </article>
+    </footer>
 
-    {% empty %}
+    <div class="toast" role="status" aria-live="polite"></div>
 
-    <p>هنوز محصولی ثبت نشده است.</p>
-
-    {% endfor %}
-
-</div>
-<p class="empty-search" data-empty-search hidden>محصولی با این مشخصات پیدا نکردیم. یک عبارت دیگر را امتحان کن.</p>
-      </div>
-    </section></main>
-  <footer class="site-footer"><div class="footer-bottom section-wrap"><a class="brand" href="{% url 'index' %}"><span class="brand-mark">d</span><span>دیجی<span class="brand-accent">نو</span></span></a><span>© ۱۴۰۵ دیجینو. همه حقوق محفوظ است.</span><span><a href="{% url 'contact' %}">پشتیبانی و تماس با ما</a></span></div></footer><div class="toast" role="status" aria-live="polite"></div>
-</body></html>
+</body>
+</html>

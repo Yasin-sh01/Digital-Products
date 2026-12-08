@@ -66,13 +66,14 @@ class CartDetailView(LoginRequiredMixin, View):
         )
 
         return render(
-            request,
-            "../templates/cart.html",
-            {
-                "cart_items": cart_items,
-                "total_price": total_price,
-            },
-        )
+        request,
+        "../templates/cart.html",
+        {
+            "cart_items": cart_items,
+            "total_price": total_price,
+            "cart_count": len(cart_items),
+        },
+    )
 @method_decorator(require_POST, name="dispatch")
 class RemoveCartItemView(LoginRequiredMixin, View):
     def post(self, request, item_id):
