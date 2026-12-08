@@ -1,0 +1,46 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>حساب کاربری | دیجینو</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <main class="section-wrap">
+        <h1>حساب کاربری من</h1>
+
+        <section class="cart-item">
+            <div class="cart-item-info">
+                <h2>اطلاعات حساب</h2>
+
+                <p>
+                    نام کاربری:
+                    {{ user_profile.username }}
+                </p>
+
+                <p>
+                    ایمیل:
+                    {{ user_profile.email|default:"ثبت نشده" }}
+                </p>
+
+                <p>
+                    تاریخ عضویت:
+                    {{ user_profile.date_joined|date:"Y/m/d" }}
+                </p>
+                
+            </div>
+        </section>
+
+        <nav>
+            <p><a href="{% url 'my_purchases' %}">خریدهای من</a></p>
+            <p><a href="{% url 'order_history' %}">تاریخچه سفارش‌ها</a></p>
+            <p><a href="{% url 'cart' %}">سبد خرید</a></p>
+        </nav>
+
+        <a href="{% url 'product_list' %}">بازگشت به فروشگاه</a>
+    </main>
+</body>
+</html>

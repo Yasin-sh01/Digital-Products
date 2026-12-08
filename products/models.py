@@ -19,6 +19,7 @@ class Category(models.Model):
 class Product(models.Model):
     title = models.CharField(_('title'), max_length = 50)
     description = models.TextField(_('description'), blank = True)
+    price = models.PositiveBigIntegerField(default=0)
     avatar = models.ImageField(_('Avatar'), blank = True, upload_to = 'products/')
     is_enable = models.BooleanField(_('Is enable'), default = True)
     categories = models.ManyToManyField('Category', verbose_name = _('categories'), blank = True)
@@ -56,3 +57,6 @@ class File(models.Model):
             db_table = 'file'
             verbose_name = _('file')
             verbose_name_plural = _('files')
+
+
+

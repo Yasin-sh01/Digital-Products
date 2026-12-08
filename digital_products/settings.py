@@ -30,6 +30,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'products',
     'users',
+    'subscriptions',
+    'orders',
     'rest_framework',
 ]
 
@@ -100,7 +102,12 @@ USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
+# Static files (CSS, JavaScript, Images)
 STATIC_URL = 'static/'
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'templates' / 'static',
+]
 
 #Medi Files
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media/')

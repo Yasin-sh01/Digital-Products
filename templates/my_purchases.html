@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>خریدهای من | دیجینو</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <main class="section-wrap">
+        <h1>خریدهای من</h1>
+        <p>محصولات دیجیتالی که خریداری کرده‌ای.</p>
+
+        {% for product in products %}
+            <article class="cart-item">
+                {% if product.avatar %}
+                    <img
+                        src="{{ product.avatar.url }}"
+                        alt="{{ product.title }}"
+                        class="cart-item-image"
+                    >
+                {% endif %}
+
+                <div class="cart-item-info">
+                    <h2>{{ product.title }}</h2>
+                    <p>{{ product.description }}</p>
+
+                    <a
+                        class="button button-primary"
+                        href="{% url 'product_content' product.pk %}"
+                    >
+                        مشاهده محتوا
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-cart">
+                <h2>هنوز خریدی نداری</h2>
+                <p>بعد از پرداخت موفق، محصولاتت اینجا نمایش داده می‌شوند.</p>
+                <a href="{% url 'product_list' %}">
+                    مشاهده محصولات
+                </a>
+            </div>
+        {% endfor %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>تاریخچه سفارش‌ها | دیجینو</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<main class="section-wrap">
+    <h1>تاریخچه سفارش‌ها</h1>
+    <p>تمام سفارش‌هایی که ثبت کرده‌ای.</p>
+
+    {% for order in orders %}
+        <article class="cart-item">
+            <div class="cart-item-info">
+                <h2>سفارش شماره {{ order.pk }}</h2>
+
+                <p>
+                    تاریخ ثبت:
+                    {{ order.created_at|date:"Y/m/d - H:i" }}
+                </p>
+
+                <p>
+                    مبلغ کل:
+                    {{ order.total_amount }} تومان
+                </p>
+
+                <p>
+                    وضعیت:
+                    {{ order.get_status_display }}
+                </p>
+
+                <h3>محصولات سفارش</h3>
+
+                <ul>
+                    {% for item in order.items.all %}
+                        <li>
+                            {{ item.product_name }}
+                            — {{ item.unit_price }} تومان
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-cart">
+            <h2>هنوز سفارشی ثبت نکرده‌ای</h2>
+            <p>بعد از ثبت سفارش، اطلاعات آن در این صفحه نمایش داده می‌شود.</p>
+            <a href="{% url 'product_list' %}">
+                مشاهده محصولات
+            </a>
+        </div>
+    {% endfor %}
+
+    <a href="{% url 'my_purchases' %}">
+        بازگشت به خریدهای من
+    </a>
+</main>
+
+</body>
+</html>

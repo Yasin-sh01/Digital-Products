@@ -1,0 +1,92 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مشخصات، قیمت و جزئیات محصولات دیجیتال دیجینو؛ خرید با ضمانت اصالت کالا و ارسال سریع.">
+  <meta property="og:title" content="جزئیات محصول | دیجینو">
+  <meta property="og:description" content="جزئیات محصول، مشخصات فنی و قیمت را در دیجینو ببینید.">
+  <meta property="og:type" content="product">
+ <title>{{ product.title }} | دیجینو</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/product-detail.css' %}">
+
+<script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="site-header"><a class="brand" href="{% url 'index' %}"><span class="brand-mark">d</span><span>دیجی<span class="brand-accent">نو</span></span></a><button class="menu-toggle icon-button" type="button" aria-label="باز کردن منو" aria-expanded="false"><span></span><span></span><span></span></button><nav class="main-nav" aria-label="ناوبری اصلی"><a class="nav-link" href="{% url 'index' %}">خانه</a><a class="nav-link active" href="{% url 'product_list' %}">محصولات</a><a class="nav-link" href="subscriptions.html">اشتراک‌ها</a><a class="nav-link" href="account.html">ورود / ثبت‌نام</a><a class="nav-link" href="{% url 'about' %}">درباره ما</a><a class="nav-link" href="{% url 'contact' %}">تماس با ما</a></nav><div class="header-actions"><button class="theme-toggle icon-button" type="button" aria-label="تغییر تم"><span class="theme-icon">☾</span></button><a class="cart-link icon-button" href="{% url 'cart' %}" aria-label="سبد خرید">🛍<span class="cart-count" data-cart-count>۰</span></a></div></header>
+  <main>
+    <section class="page-hero section-wrap detail-page-hero"><div class="breadcrumbs"><a href="{% url 'index' %}">خانه</a><span>/</span><a href="{% url 'product_list' %}">محصولات</a><span>/</span><span data-product-breadcrumb>جزئیات محصول</span></div></section>
+    <section class="section-wrap detail-layout" data-product-detail>
+
+      <div
+    hidden
+    data-django-product
+    data-id="{{ product.pk }}"
+    data-name="{{ product.title }}"
+    data-description="{{ product.description }}"
+    data-image="{% if product.avatar %}{{ product.avatar.url }}{% endif %}"
+    data-category="{% for category in product.categories.all %}{{ category.title }}{% if not forloop.last %}، {% endif %}{% endfor %}"
+></div>
+     
+      <div class="detail-gallery">
+<div class="detail-main-visual" data-detail-visual>
+    <span class="detail-badge">محصول منتخب</span>
+
+    {% if product.avatar %}
+    <img
+        src="{{ product.avatar.url }}"
+        alt="{{ product.title }}"
+        style="width: 100%; height: 100%; object-fit: contain;"
+    >
+{% else %}
+        <span class="detail-product-art" aria-hidden="true"></span>
+    {% endif %}
+
+    <span class="detail-visual-label">DIGINO / PICK</span>
+</div>      </div>
+      <div class="detail-info">
+        <span class="eyebrow" data-detail-category>کالکشن دیجینو</span>
+<h1 data-detail-name>{{ product.title }}</h1>        <div class="detail-rating"><span>★★★★★</span><strong data-detail-rating>۴.۹</strong><a href="#reviews" data-detail-reviews>(دیدن دیدگاه‌ها)</a><span class="detail-stock"><i></i> موجود و آماده ارسال</span></div>
+<p class="detail-description" data-detail-description>
+    {{ product.description|default:"توضیحی برای این محصول ثبت نشده است." }}
+</p> 
+        <div class="detail-purchase">
+          <div class="detail-price-wrap"><div class="detail-price"><strong data-detail-price>{{ product.price }}</strong><small>تومان</small></div><span class="detail-price-caption">قیمت نهایی با ضمانت اصالت کالا</span></div>
+          <form
+    method="post"
+    action="{% url 'add_to_cart' product.pk %}"
+    class="detail-add-form"
+>
+    {% csrf_token %}
+
+    <button
+        class="button button-primary detail-add-button"
+        type="submit"
+        data-detail-add-to-cart
+    >
+        افزودن به سبد خرید <span>←</span>
+    </button>
+</form></div>
+          <p class="detail-feedback" data-detail-feedback aria-live="polite"></p>
+        </div>
+        <div class="detail-benefits"><div><span>✧</span><p><strong>ضمانت اصالت</strong><small>با خیال راحت بخر</small></p></div><div><span>↗</span><p><strong>ارسال سریع</strong><small>آماده برای ارسال</small></p></div><div><span>↺</span><p><strong>۷ روز بازگشت</strong><small>خرید بدون نگرانی</small></p></div></div>
+      </div>
+    </section>
+    <section class="section-wrap detail-more">
+      <div class="detail-tabs" role="tablist" aria-label="اطلاعات محصول"><button class="detail-tab active" type="button" role="tab" aria-selected="true" data-detail-tab="description">معرفی محصول</button><button class="detail-tab" type="button" role="tab" aria-selected="false" data-detail-tab="specifications">مشخصات فنی</button><button class="detail-tab" type="button" role="tab" aria-selected="false" data-detail-tab="reviews" id="reviews">دیدگاه خریداران <span data-detail-review-count>۰</span></button></div>
+      <section class="detail-tab-panel" data-detail-panel="description"><h2>همراه خوب روزهای تو</h2><p data-detail-long-description>
+    {{ product.description|default:"توضیحی برای این محصول ثبت نشده است." }}
+</p></section>
+      <section class="detail-tab-panel" data-detail-panel="specifications" hidden><h2>مشخصات محصول</h2><dl class="specification-list" data-detail-specifications></dl></section>
+      <section class="detail-tab-panel" data-detail-panel="reviews" hidden><h2>نظر خریداران</h2><p class="no-reviews">هنوز دیدگاهی برای این محصول ثبت نشده؛ بعد از خرید، اولین نفری باش که نظرت را می‌نویسد.</p></section>
+    </section>
+    <section class="section-wrap detail-related"><div><span class="eyebrow">شاید این‌ها هم دوست داشته باشی</span><h2>یک نگاه دیگر به <span class="gradient-text">محصولات</span></h2></div><a class="button button-outline" href="{% url 'product_list' %}">دیدن همه محصولات <span>←</span></a></section>
+  </main>
+  <footer class="site-footer"><div class="footer-bottom section-wrap"><a class="brand" href="{% url 'index' %}"><span class="brand-mark">d</span><span>دیجی<span class="brand-accent">نو</span></span></a><span>© ۱۴۰۵ دیجینو. همه حقوق محفوظ است.</span><span><a href="{% url 'contact' %}">سوالی داری؟ با ما تماس بگیر</a></span></div></footer>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+```html
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ product.title }} | محتوای خریداری‌شده</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <main class="section-wrap">
+        <h1>{{ product.title }}</h1>
+        <p>{{ product.description }}</p>
+
+        <h2>محتوای محصول</h2>
+
+        {% for file in files %}
+            <section class="cart-item">
+                <div class="cart-item-info">
+                    <h3>{{ file.title }}</h3>
+
+                    {% if file.File_type == "video" %}
+                        <video controls width="100%">
+                            <source
+                                src="{% url 'purchased_file' file.pk %}"
+                            >
+                            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+                        </video>
+
+                    {% elif file.File_type == "audio" %}
+                        <audio controls>
+                            <source
+                                src="{% url 'purchased_file' file.pk %}"
+                            >
+                        </audio>
+
+                    {% else %}
+                        <a
+                            href="{% url 'purchased_file' file.pk %}"
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            مشاهده یا باز کردن فایل
+                        </a>
+                    {% endif %}
+                </div>
+            </section>
+        {% empty %}
+            <p>هنوز فایلی برای این محصول ثبت نشده است.</p>
+        {% endfor %}
+
+        <a href="{% url 'my_purchases' %}">
+            بازگشت به خریدهای من
+        </a>
+    </main>
+</body>
+</html>
+```

@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>پرداخت آزمایشی | دیجینو</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <main class="section-wrap" style="max-width: 600px; margin: 60px auto;">
+        <h1>درگاه پرداخت آزمایشی</h1>
+
+        <p>شماره سفارش: {{ payment.order.pk }}</p>
+        <p>شناسه تراکنش: {{ payment.transaction_id }}</p>
+        <p>
+            مبلغ پرداخت:
+            <strong>{{ payment.amount }} تومان</strong>
+        </p>
+
+        {% if completed %}
+            <h2>
+                {% if payment.status == "succeeded" %}
+                    پرداخت آزمایشی موفق بود
+                {% elif payment.status == "failed" %}
+                    پرداخت آزمایشی ناموفق بود
+                {% endif %}
+            </h2>
+
+            <a href="{% url 'cart' %}">بازگشت به فروشگاه</a>
+        {% elif payment.status == "pending" %}
+            <p>
+                این صفحه صرفاً برای آزمایش فرایند پرداخت است.
+                هیچ پول واقعی جابه‌جا نمی‌شود.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <button
+                    type="submit"
+                    name="result"
+                    value="success"
+                    class="button button-primary"
+                >
+                    شبیه‌سازی پرداخت موفق
+                </button>
+
+                <button
+                    type="submit"
+                    name="result"
+                    value="failed"
+                    class="button"
+                >
+                    شبیه‌سازی پرداخت ناموفق
+                </button>
+            </form>
+        {% else %}
+            <p>این تراکنش قبلاً تعیین تکلیف شده است.</p>
+            <a href="{% url 'cart' %}">بازگشت به فروشگاه</a>
+        {% endif %}
+    </main>
+</body>
+</html>
