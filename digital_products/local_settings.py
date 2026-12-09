@@ -1,7 +1,11 @@
 DEBUG = True
 IS_DEVEL = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'digital-products2.onrender.com',
+    'localhost',
+    '127.0.0.1',
+]
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
